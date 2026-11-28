@@ -7,7 +7,7 @@ import { execSync } from 'node:child_process';
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const JOOMLA_BASE = (process.env.JOOMLA_BASE || '').replace(/\/+$/, '');
 const JOOMLA_TOKEN = process.env.JOOMLA_TOKEN;
-const CAT_TEXT = '90'; // دسته «مطالب نویسندگان» — همه مطالب اینجا و state:0 تا ادمین منتشر کند
+const CAT_TEXT = '86'; // دسته «مطالب نویسندگان» — همه مطالب اینجا و state:0 تا ادمین منتشر کند
 const MEDIA_DIR = process.env.MEDIA_DIR || 'tg';
 const AUDIO_DIR = process.env.AUDIO_DIR || 'tg-audio';
 const LANGUAGE = process.env.JOOMLA_LANGUAGE || '*';
