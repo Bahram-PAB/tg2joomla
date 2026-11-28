@@ -7,7 +7,7 @@ import { execSync } from 'node:child_process';
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const JOOMLA_BASE = (process.env.JOOMLA_BASE || '').replace(/\/+$/, '');
 const JOOMLA_TOKEN = process.env.JOOMLA_TOKEN;
-const CAT_TEXT = '86'; // دسته «مطالب نویسندگان» — همه مطالب اینجا و state:0 تا ادمین منتشر کند
+const CAT_TEXT = '90'; // دسته «مطالب نویسندگان» — همه مطالب اینجا و state:0 تا ادمین منتشر کند
 const MEDIA_DIR = process.env.MEDIA_DIR || 'tg';
 const AUDIO_DIR = process.env.AUDIO_DIR || 'tg-audio';
 const LANGUAGE = process.env.JOOMLA_LANGUAGE || '*';
@@ -61,7 +61,7 @@ async function joomla(method, url, body) {
   return text ? JSON.parse(text) : null;
 }
 
-const createArticle = a => joomla('POST', `${JC}/content/articles`, { ...a, state: 0, language: LANGUAGE }); // state:0 = منتشر نشده (بررسی ادمین)
+const createArticle = a => joomla('POST', `${JC}/content/articles`, { ...a, state: 1, language: LANGUAGE }); // state:1 = منتشرشده
 // API جوملا ۶: path در بدنه، با نام آداپتر local-images؛ نقطه در path = فایل، بدون نقطه = پوشه
 const ensureDir = async dir => {
   const segs = dir.split('/');
@@ -297,7 +297,7 @@ async function main() {
             if (hit) { target = hit.attributes.id; state.ids[key] = target; }
           }
           if (target && edited) {
-            await joomla('PATCH', `${JC}/content/articles/${target}`, { title: c.title, articletext: art, catid: c.catid, state: 0 }); // ویرایش هم برای بررسی مجدد منتشر نشده می‌شود
+            await joomla('PATCH', `${JC}/content/articles/${target}`, { title: c.title, articletext: art, catid: c.catid, state: 1 }); // ویرایش هم منتشرشده می‌ماند
             console.log(`${key}: updated article ${target} (${c.kind})`);
           } else if (target && !edited) {
             console.log(`${key}: already article ${target} — skipped`);
