@@ -208,7 +208,8 @@ async function handlePost(post, key, state) {
     throw e;
   });
   if (!fname) return 'photo-download-failed-skipped';
-  return { c, art: `<figure><img src="/images/${MEDIA_DIR}/${fname}" alt="${c.alt}"></figure>\n${c.html}` };
+  const images = { image_intro: `images/${MEDIA_DIR}/${fname}`, image_intro_alt: c.title };
+  return { c, art: `<figure><img src="/images/${MEDIA_DIR}/${fname}" alt="${c.alt}"></figure>\n${c.html}`, images };
 }
 
 const loadState = () => {
@@ -288,7 +289,7 @@ async function main() {
           console.log(`${key}: ${r}${edited ? ' (edit)' : ''}`);
           if (!known) state.done.push(key); // ردشده برای همیشه رد می‌شود؛ ویرایش بعدی دوباره بررسی می‌شود
         } else {
-          const { c, art } = r;
+          const { c, art, images } = r;
           let target = state.ids[key];
           if (edited && !target) {
             // مطلبِ اصلِ این پیام ممکن است قبل از ثبت ids ساخته شده باشد — با عنوان پیدا می‌شود
@@ -297,12 +298,12 @@ async function main() {
             if (hit) { target = hit.attributes.id; state.ids[key] = target; }
           }
           if (target && edited) {
-            await joomla('PATCH', `${JC}/content/articles/${target}`, { title: c.title, articletext: art, catid: c.catid, state: 1 }); // ویرایش هم منتشرشده می‌ماند
+            await joomla('PATCH', `${JC}/content/articles/${target}`, { title: c.title, articletext: art, catid: c.catid, state: 1, images }); // ویرایش هم منتشرشده می‌ماند
             console.log(`${key}: updated article ${target} (${c.kind})`);
           } else if (target && !edited) {
             console.log(`${key}: already article ${target} — skipped`);
           } else {
-            const res = await createArticle({ title: c.title, articletext: art, catid: c.catid });
+            const res = await createArticle({ title: c.title, articletext: art, catid: c.catid, images });
             state.ids[key] = res.data.attributes.id;
             console.log(`${key}: ${c.kind} article ${state.ids[key]}`);
           }

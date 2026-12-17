@@ -40,5 +40,13 @@ assert.equal(buildContent({ audio: { file_id: 'a', mime_type: 'audio/mpeg' }, ca
 const { handlePost } = await import('./bot.mjs');
 assert.equal(await handlePost({ text: caption }, 'k', {}), 'type-skipped');
 assert.equal(await handlePost({ audio: { file_id: 'a', mime_type: 'audio/mpeg' }, caption }, 'k', {}), 'type-skipped');
+// عکس + کپشن: فیلد images برای ماژول (image_intro) پر می‌شود
+const r = await handlePost(
+  { message_id: 7, photo: [{ file_id: 'f1' }], caption: 'عنوان خبر تست\n\nمتن خبر تست' },
+  '1:7', { files: { '1:7': 'f1' }, fnames: { '1:7': 'tg-7.jpg' }, fcount: {} },
+);
+assert.equal(r.images.image_intro, 'images/tg/tg-7.jpg');
+assert.equal(r.images.image_intro_alt, 'عنوان خبر تست');
+assert.ok(r.art.includes('<img src="/images/tg/tg-7.jpg"'));
 
 console.log('OK');
